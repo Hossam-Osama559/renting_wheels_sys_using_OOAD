@@ -35,6 +35,8 @@ identifying the classes
 
 4---shop
 
+        inventory
+
 5---payments 
 """
 
@@ -56,6 +58,8 @@ relationships
 7---rent has payment 
 
 8---shop has payments (shop has rents and rents has payment)
+
+9--shop has a inventory and this is a composition relationship 
 """
 from datetime import datetime , timedelta
 
@@ -298,6 +302,56 @@ class renting:
         self.payment_method=method
 
 
+class inventory:
+
+    def __init__(self,n_type1,n_type2,n_type3):
+
+        self.number_of_type1=n_type1
+        self.number_of_type2=n_type2
+        self.number_of_type3=n_type3
+
+    
+
+    def available_wheels(self,type):
+
+        if type=="1":
+
+            return self.n_type1
+        
+        elif type=="2":
+
+            return self.n_type2
+
+
+        elif type=="3":
+
+            return self.n_type3
+
+        else:
+
+            return 0 
+    
+
+    def renting(self,type):
+
+
+        if type=="1":
+
+             self.number_of_type1-=1
+        
+        elif type=="2":
+
+             self.number_of_type2-=1
+
+
+        elif type=="3":
+
+             self.number_of_type3-=1
+
+
+
+
+
 
 
 class shop:
@@ -307,11 +361,7 @@ class shop:
 
         self.name=name
 
-        self.n_type1=type1_wheels_number
-
-        self.n_type2=type2_wheels_number
-
-        self.n_type3=type3_wheel_number
+        self.inventory=inventory(type1_wheels_number,type2_wheels_number,type3_wheel_number)
 
         self.open=True
 
@@ -342,24 +392,7 @@ class shop:
 
 
 
-    def available_wheels(self,type):
 
-        if type=="1":
-
-            return self.n_type1
-        
-        elif type=="2":
-
-            return self.n_type2
-
-
-        elif type=="3":
-
-            return self.n_type3
-
-        else:
-
-            return 0 
     
 
     def price_for_wheel(self,type):
@@ -384,21 +417,10 @@ class shop:
 
 
 
-        if self.available_wheels(rent_obj.wheel_type)>0:
+        if self.inventory.available_wheels(rent_obj.wheel_type)>0:
 
             
-            if rent_obj.wheel_type=="1":
-
-                self.n_type1-=1
-            
-            elif rent_obj.wheel_type=="2":
-
-                self.n_type2-=1
-            
-
-            else:
-
-                self.n_type3-=1
+            self.inventory.renting(rent_obj.wheel_type)
 
 
 
