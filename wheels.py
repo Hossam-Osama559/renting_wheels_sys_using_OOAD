@@ -41,13 +41,13 @@ identifying the classes
 """
 relationships 
 
-1---customer renting a wheels (relationship as object) "association"
+1---customer renting a wheels (relationship as object  "association class in the uml ") "association"    
 
 2---three different kinds of wheels is a specials of the wheel "is a "
 
 3---shop contain wheels (composition) 
 
-4---the registeration class contains customers 
+
 
 5---the shop has rents 
 
@@ -85,6 +85,8 @@ class customer:
         self.id=id 
 
         self.rentings=[]
+
+        # self.payment_method=None 
 
     
 
@@ -208,6 +210,8 @@ class renting:
 
         self.price_()
 
+        self.payment_method=None 
+
 
 
     @property
@@ -278,6 +282,20 @@ class renting:
         else:
 
             self.price=self.duration*three_wheels().price()
+    
+
+    
+
+    @property
+    def payment(self):
+
+        return self.payment_method
+    
+
+    @payment.setter
+    def payment(self,method):
+
+        self.payment_method=method
 
 
 
@@ -362,18 +380,18 @@ class shop:
 
 
 
-    def rent_wheel(self,customer,wheel_type,duration):
+    def rent_wheel(self,rent_obj):
 
 
 
-        if self.available_wheels(wheel_type)>0:
+        if self.available_wheels(rent_obj.wheel_type)>0:
 
             
-            if wheel_type=="1":
+            if rent_obj.wheel_type=="1":
 
                 self.n_type1-=1
             
-            elif wheel_type=="2":
+            elif rent_obj.wheel_type=="2":
 
                 self.n_type2-=1
             
@@ -383,13 +401,12 @@ class shop:
                 self.n_type3-=1
 
 
-            renting_obj=renting(customer,wheel_type,duration)
 
             
 
 
-            self.rents.append(renting_obj)
-            customer.rentings.append(renting_obj)
+            self.rents.append(rent_obj)
+            customer.rentings.append(rent_obj)
 
             self.customers.append(customer)
 
@@ -427,16 +444,47 @@ class shop:
 
         customer.all_my_rents()
 
+    
+
+    def most_used_payment_method(self):
+        paypal_n=0
+        credit_card_n=0
+        for customer in self.customers:
+
+            for rent in customer.rentings:
+
+                if rent.payment.type=="paypal":
+                    paypal_n+=1
+                
+
+                elif rent.payment.type=="credit_card":
+
+                    credit_card_n+=1
+        
+
+        if paypal_n>credit_card_n:
+
+            return "paypal"
+        
+        elif credit_card_n>paypal_n:
+            return "credit card"
+        
+        elif credit_card_n==paypal_n:
+
+            return "both"
+
+
 
          
 class payments:
     options=['paypal','creditcards']
 
-    def __init__(self,amount):
+    def __init__(self,amount,type):
 
         
 
         self.amount=amount
+        self.type=type
 
 
 
@@ -449,7 +497,7 @@ class paypal(payments):
 
     def __init__(self,amount):
 
-        super().__init__(amount)
+        super().__init__(amount,"paypal")
     
 
     def process_the_pay(self):
@@ -460,7 +508,7 @@ class credit_card(payments):
 
 
     def __init__(self, amount):
-        super().__init__(amount)
+        super().__init__(amount,"credit_card")
     
 
     def process_the_pay(self):
@@ -555,7 +603,7 @@ class controller:
 
 
 
-                    if self.shop_object.rent_wheel(self.current_customer,wheel_type,duration):
+                    if self.shop_object.available_wheels(wheel_type):
                         print(f"the price for this rent will be {rent_obj.price}  ")    
 
 
@@ -563,18 +611,37 @@ class controller:
 
                                 choase one of those payment options
 
-                                1---x
+                                1---paypall
 
-                                2---y
+                                2---credit card
 
                                 3---z 
 
                          """)
+                        
+
+                        if pay_way=="1":
+
+                            rent_obj.payment=paypal(rent_obj.price)
+                        
+
+                        elif pay_way=="2":
+
+                            rent_obj.payment=credit_card(rent_obj.price)
+                        
+                        else:
+
+                            print("this is not valid option ")
+
+                            continue
 
 
                         #ask for the nessecay infos for the pay
 
                         #process_payment 
+
+                         
+                        rent_obj.payment.process_the_pay()
 
 
                         print(f"the renting time starts from now: {datetime.now().strftime("%H:%M:%S")}")
